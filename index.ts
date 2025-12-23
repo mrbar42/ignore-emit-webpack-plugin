@@ -1,6 +1,13 @@
 'use strict';
 
-import {version, Compilation, Compiler} from 'webpack';
+import type {Compiler, Compilation as CompilationType} from 'webpack';
+
+let bundler: {version: string, Compilation: typeof CompilationType};
+try {
+    bundler = require('webpack');
+}catch (e) {
+    bundler = require('@rspack/core');
+}
 
 class IgnoreEmitPlugin {
   private readonly options: { debug?: boolean };
@@ -45,7 +52,7 @@ class IgnoreEmitPlugin {
   }
 
   public apply(compiler: Compiler) {
-    const ignoreAssets = (compilation: Compilation) => {
+    const ignoreAssets = (compilation: CompilationType) => {
       Object.keys(compilation.assets).forEach(assetName => {
         if (this.checkIgnore(assetName, this.ignorePatterns)) {
           this.DEBUG && console.log(`IgnoreEmitPlugin: Ignoring asset ${assetName}`);
@@ -61,16 +68,16 @@ class IgnoreEmitPlugin {
     };
 
     // webpack 5
-    if (compiler.hooks && compiler.hooks.compilation && version && Number(version[0]) > 4) {
+    if (compiler.hooks && compiler.hooks.compilation && bundler.version && Number(bundler.version[0]) > 4) {
       this.DEBUG && console.log('Using Webpack5 format');
       compiler.hooks.compilation.tap(
         'IgnoreEmitPlugin',
-        (compilation: Compilation) => {
+        (compilation: CompilationType) => {
           if (compilation.hooks.processAssets) {
-            compilation.hooks.processAssets.tap(
+              compilation.hooks.processAssets.tap(
               {
                 name: 'IgnoreEmitPlugin',
-                stage: Compilation.PROCESS_ASSETS_STAGE_ADDITIONS
+                stage: bundler.Compilation.PROCESS_ASSETS_STAGE_ADDITIONS
               },
               () => {
                 ignoreAssets(compilation);
