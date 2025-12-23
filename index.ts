@@ -1,6 +1,7 @@
 'use strict';
 
-import {version, Compilation, Compiler} from 'webpack';
+import type {Compiler} from 'webpack';
+import {version, Compilation} from 'webpack';
 
 class IgnoreEmitPlugin {
   private readonly options: { debug?: boolean };
